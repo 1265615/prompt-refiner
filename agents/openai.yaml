@@ -1,0 +1,7 @@
+﻿interface:
+  display_name: "Enhanced"
+  short_description: "Rewrite rough requests into execution-ready prompts."
+  default_prompt: "Use $enhanced to refine this rough request into an execution-ready prompt."
+
+policy:
+  allow_implicit_invocation: true
