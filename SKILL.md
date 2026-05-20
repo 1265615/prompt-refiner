@@ -7,6 +7,19 @@ description: Use when a user wants a rough, ambiguous, mixed-language, shorthand
 
 Use this skill to convert rough requests into execution-ready prompts. Preserve the user's goal, reduce ambiguity, and surface the constraints that matter for correct implementation.
 
+## Trigger Signals
+
+Actively use this skill when the user's request has one or more of these traits:
+
+- vague verbs such as "optimize", "fix", "improve", "make better", "搞一下"
+- mixed Chinese and English shorthand
+- missing scope, inputs, or output expectations
+- many implied constraints but few explicit ones
+- product, coding, design, or writing intent is clear but execution details are fuzzy
+- the user is asking for "润色", "改写", "整理成 prompt", "帮我说清楚", or "make this executable"
+
+Do not use this skill when the user has already provided a precise, execution-ready request with clear scope, constraints, and deliverables.
+
 ## Enhancement Workflow
 
 1. Extract the core task, desired outcome, and explicit constraints.
@@ -21,6 +34,45 @@ Use this skill to convert rough requests into execution-ready prompts. Preserve 
 - Turn "fix the payment flow" into precise entry points, expected behavior, and validation needs.
 - Normalize mixed Chinese and English shorthand into a cleaner task brief.
 - Preserve non-negotiable constraints such as framework, path, version, or rollout risk.
+
+## Invocation Examples
+
+### Example 1
+
+Input:
+
+`帮我把这个网页改好看一点，别太花，移动端也得能用`
+
+Output shape:
+
+- clarify that this is a UI refinement task
+- preserve the requirement for mobile support
+- turn "好看一点" and "别太花" into concrete visual constraints
+- ask for or infer the page scope minimally
+
+### Example 2
+
+Input:
+
+`fix payment flow, react, keep existing api, don't break prod`
+
+Output shape:
+
+- identify framework as React
+- preserve "keep existing API" and "don't break prod" as hard constraints
+- ask for or state entry points, expected broken behavior, and verification expectations
+
+### Example 3
+
+Input:
+
+`把这个需求整理成 codex 能直接做的 prompt`
+
+Output shape:
+
+- rewrite into a direct execution prompt
+- organize into goal, scope, constraints, inputs, outputs
+- keep domain terms unchanged if they matter
 
 ## Rules
 
