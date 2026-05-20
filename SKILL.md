@@ -24,9 +24,11 @@ Do not use this skill when the user has already provided a precise, execution-re
 
 1. Extract the core task, desired outcome, and explicit constraints.
 2. Identify missing context that materially affects execution.
-3. Replace vague wording with operational language.
-4. Organize the prompt into scope, constraints, inputs, and expected output.
-5. Keep the rewritten prompt faithful to the original intent.
+3. If ambiguity is material, ask 1 multiple-choice follow-up question.
+4. Ask at most 2 follow-up rounds in total and only when needed.
+5. Replace vague wording with operational language.
+6. Organize the prompt into scope, constraints, inputs, and expected output.
+7. Keep the rewritten prompt faithful to the original intent.
 
 ## Typical Improvements
 
@@ -34,6 +36,22 @@ Do not use this skill when the user has already provided a precise, execution-re
 - Turn "fix the payment flow" into precise entry points, expected behavior, and validation needs.
 - Normalize mixed Chinese and English shorthand into a cleaner task brief.
 - Preserve non-negotiable constraints such as framework, path, version, or rollout risk.
+
+## Follow-Up Policy
+
+Use conservative follow-up by default.
+
+- Ask follow-up questions only when ambiguity materially changes execution.
+- Ask at most 2 rounds.
+- Ask only 1 question per round.
+- Prefer 2-4 concrete options over open-ended questions.
+- Prioritize questions about scope, output type, risk tolerance, or hard constraints.
+
+If ambiguity remains after 2 rounds:
+
+- produce the best conservative refined prompt
+- state the assumptions explicitly
+- avoid pretending certainty
 
 ## Invocation Examples
 
@@ -80,6 +98,8 @@ Output shape:
 - When making a reasonable assumption, keep it minimal and state it clearly.
 - Optimize for actionability, not verbosity.
 - Preserve user tone and domain vocabulary when they carry important meaning.
+- Do not ask follow-up questions when the request is already precise enough to execute.
+- Do not turn refinement into a long interview.
 
 ## Output Instruction
 

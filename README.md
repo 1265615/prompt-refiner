@@ -1,50 +1,51 @@
 # Prompt Refiner
 
-`Prompt Refiner` 是一个把模糊需求整理成可执行 prompt 的 skill。
+`Prompt Refiner` is a skill for turning rough user requests into precise, execution-ready prompts.
 
-它适合处理这类输入：
+It is useful when the original request is:
 
-- 口语化
-- 中英混合
-- 缩写很多
-- 目标有了，但范围不清
-- 约束藏在话里，没有明确列出来
+- vague
+- mixed-language
+- shorthand-heavy
+- missing scope
+- missing output expectations
+- carrying important constraints that are implied rather than explicit
 
-它的作用不是替用户“换个说法”，而是把粗糙请求整理成 AI 可以稳定执行的任务描述。
+Its job is not to "make wording nicer." Its job is to reduce ambiguity and produce a prompt another agent can execute more reliably.
 
-## 什么时候会主动触发
+## When It Should Trigger
 
-如果用户的请求出现这些特征，这个 skill 就很适合主动调用：
+This skill should be used when the request includes signals like:
 
-- `优化一下这个页面`
-- `这个流程修一修`
-- `帮我整理成 codex 能直接做的 prompt`
-- `我知道要什么，但我不会描述`
-- `帮我把这个需求说清楚`
-- `润色一下这个 prompt，但别改我的本意`
+- vague verbs such as `optimize`, `fix`, `improve`, `clean this up`
+- mixed Chinese and English shorthand
+- many constraints but poor structure
+- unclear scope, inputs, or deliverables
+- requests such as:
+  - `rewrite this into a prompt`
+  - `make this clearer`
+  - `turn this into something Codex can execute`
+  - `keep my intent but make it precise`
 
-更具体一点，常见触发信号是：
+This skill should not be used when the user already provided a precise, execution-ready task.
 
-- 用词模糊：`优化`、`改好`、`搞一下`、`处理一下`
-- 中英混写：`fix this flow，别动现有 api`
-- 约束分散：要求很多，但没整理成结构
-- 输出不明确：不知道最后要代码、方案、页面，还是 prompt
+## Conservative Follow-Up Mode
 
-## 不适合触发的情况
+This repository includes a conservative follow-up design:
 
-如果用户已经给出了非常明确的执行要求，就不需要再调用这个 skill。
+- ask follow-up questions only when ambiguity materially affects execution
+- ask at most 2 rounds
+- ask only 1 question per round
+- prefer 2-4 concrete options instead of open-ended questioning
+- if ambiguity remains after 2 rounds, output:
+  - a conservative refined prompt
+  - explicit assumptions
 
-例如：
+This is meant to reduce random guessing without turning every refinement into a long interview.
 
-```text
-在 src/pages/home.tsx 里把 hero 区的标题改成 32px，保留现有配色，不要改动移动端断点。
-```
+## What the Skill Produces
 
-这类请求已经足够可执行。
-
-## 这个 skill 会做什么
-
-它通常会把原始请求整理成这些部分：
+The refined prompt usually makes these parts explicit:
 
 - Goal
 - Scope
@@ -52,116 +53,114 @@
 - Inputs
 - Expected Output
 
-这样做的好处是：
+## Installation
 
-- 保留原本目标
-- 减少理解偏差
-- 把隐含约束显性化
-- 让后续代理更容易直接执行
+### Option 1: Copy into your local skills directory
 
-## 安装方式
+Place the whole `prompt-refiner` folder under your local skills root.
 
-把整个目录放到你的 skill 根目录下即可。
-
-常见位置：
-
-- Codex: `~/.codex/skills/`
-- 其他兼容 Skill 的环境：放到对应的 skills 根目录
-
-安装后目录结构应类似：
+Common location for Codex:
 
 ```text
-~/.codex/skills/
-└─ prompt-refiner/
-   ├─ SKILL.md
-   └─ agents/
-      └─ openai.yaml
+~/.codex/skills/prompt-refiner/
 ```
 
-## 使用方式
-
-### 方式 1：直接让代理主动触发
-
-直接输入自然语言请求，比如：
+The folder should contain:
 
 ```text
-帮我把这个模糊需求整理成 codex 能直接执行的 prompt
+prompt-refiner/
+├─ SKILL.md
+└─ agents/
+   └─ openai.yaml
+```
+
+### Option 2: Clone with Git
+
+```bash
+git clone https://github.com/1265615/prompt-refiner.git
+```
+
+Then move the `prompt-refiner` folder into your local skills directory.
+
+## Usage
+
+### Passive trigger
+
+In many skill-aware environments, you can simply ask naturally:
+
+```text
+Turn this rough request into a prompt Codex can execute directly.
 ```
 
 ```text
-这个需求我说不清，你先帮我重写成一个清晰 prompt
+Keep the original intent, but rewrite this into a clearer execution prompt.
 ```
 
 ```text
-保留原意，别扩写太多，把它变成可执行指令
+Do not solve it yet. First refine the request into something precise.
 ```
 
-### 方式 2：显式指定使用这个 skill
+### Explicit trigger
 
-如果你的环境支持显式 skill 调用，可以直接要求：
+If your environment supports direct skill naming:
 
 ```text
 Use $prompt-refiner to refine this request.
 ```
 
-或者：
+## Invocation Examples
+
+### Example 1: UI request
+
+Input:
 
 ```text
-请用 prompt-refiner 帮我整理下面这段需求。
+Make this page look better, not too flashy, and make sure it works well on mobile.
 ```
 
-## 调用案例
+Expected refinement behavior:
 
-### 案例 1：产品/页面需求
+- clarify that this is a UI refinement task
+- preserve the mobile requirement
+- translate vague style wording into concrete design constraints
+- keep assumptions minimal
 
-原始输入：
+### Example 2: Technical bugfix request
+
+Input:
 
 ```text
-把首页优化一下，清爽一点，别太花，手机上也要好用
+fix payment flow, react, keep existing api, don't break prod
 ```
 
-适合整理后的方向：
+Expected refinement behavior:
 
-- 明确这是首页 UI 优化
-- 把“清爽一点”“别太花”改成视觉约束
-- 把移动端可用性变成明确要求
-- 明确是否允许改结构、字体、颜色、动效
+- preserve React as a hard constraint
+- preserve existing API compatibility
+- preserve production safety
+- clarify entry points, failure behavior, and verification expectations
 
-### 案例 2：技术修复需求
+### Example 3: Mixed-language prompt cleanup
 
-原始输入：
+Input:
 
 ```text
-fix payment flow，react，别动现有 api，也别影响线上
+Help me make this prompt more clear, but do not change what I actually mean.
 ```
 
-适合整理后的方向：
+Expected refinement behavior:
 
-- 保留 React、现有 API、不影响线上 这几个硬约束
-- 补出入口、异常表现、验证方式
-- 明确是 bugfix、重构还是防御性修复
+- preserve original intent
+- improve clarity
+- convert the request into a structured execution prompt
 
-### 案例 3：混合语言 prompt 润色
+## Principle
 
-原始输入：
+The principle is simple:
 
-```text
-帮我把这个 prompt 改一下，more clear，但不要改我原本想表达的意思
-```
+1. extract the real goal
+2. surface the real constraints
+3. replace vague wording with operational wording
+4. structure the request so another agent can execute it safely
 
-适合整理后的方向：
-
-- 保留原意
-- 提高清晰度
-- 把输出要求改成结构化 prompt
-
-## 原理
-
-原理其实很简单：
-
-1. 先抽出用户真正想完成的目标
-2. 再提取已经说出来的限制条件
-3. 把模糊词换成可以执行的表达
-4. 把请求整理成更稳定的任务结构
-
-所以它的价值不在“写得更好看”，而在“更容易被执行正确”。
+That is why the value of this skill is not "prettier writing." The value is lower execution ambiguity.
