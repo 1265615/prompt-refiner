@@ -1,9 +1,9 @@
 ---
-name: enhanced
-description: Use when a user wants a rough, ambiguous, mixed-language, or shorthand request rewritten into a precise execution-ready prompt while preserving the original goal, explicit constraints, and important domain terms.
+name: prompt-refiner
+description: Use when a user wants a rough, ambiguous, mixed-language, shorthand, or under-specified request rewritten into a precise execution-ready prompt while preserving the original goal, explicit constraints, and important domain terms.
 ---
 
-# Enhanced
+# Prompt Refiner
 
 Use this skill to convert rough requests into execution-ready prompts. Preserve the user's goal, reduce ambiguity, and surface the constraints that matter for correct implementation.
 
