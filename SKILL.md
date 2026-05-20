@@ -11,12 +11,12 @@ Use this skill to convert rough requests into execution-ready prompts. Preserve 
 
 Actively use this skill when the user's request has one or more of these traits:
 
-- vague verbs such as "optimize", "fix", "improve", "make better", "搞一下"
+- vague verbs such as "optimize", "fix", "improve", "make better", or similarly loose shorthand
 - mixed Chinese and English shorthand
 - missing scope, inputs, or output expectations
 - many implied constraints but few explicit ones
 - product, coding, design, or writing intent is clear but execution details are fuzzy
-- the user is asking for "润色", "改写", "整理成 prompt", "帮我说清楚", or "make this executable"
+- the user is asking to rewrite, refine, clarify, polish, structure, or make a request executable
 
 Do not use this skill when the user has already provided a precise, execution-ready request with clear scope, constraints, and deliverables.
 
@@ -41,13 +41,13 @@ Do not use this skill when the user has already provided a precise, execution-re
 
 Input:
 
-`帮我把这个网页改好看一点，别太花，移动端也得能用`
+`Make this page look better, not too flashy, and make sure it works well on mobile.`
 
 Output shape:
 
 - clarify that this is a UI refinement task
 - preserve the requirement for mobile support
-- turn "好看一点" and "别太花" into concrete visual constraints
+- turn vague visual wording into concrete design constraints
 - ask for or infer the page scope minimally
 
 ### Example 2
@@ -66,7 +66,7 @@ Output shape:
 
 Input:
 
-`把这个需求整理成 codex 能直接做的 prompt`
+`Turn this rough request into a prompt Codex can execute directly.`
 
 Output shape:
 
